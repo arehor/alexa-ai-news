@@ -6,25 +6,48 @@ on:
     - cron: "0 6 * * 1"
   workflow_dispatch: {}
 
-permissions:
-  contents: write
-
 jobs:
-  build:
+  # Codex busca las noticias en la web y escribe el guion.
+  # Va en su propio job porque la acción le quita privilegios al runner.
+  codex:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      guion: ${{ steps.run_codex.outputs.final-message }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Codex redacta el resumen
+        id: run_codex
+        uses: openai/codex-action@v1
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          prompt-file: prompts/resumen-semanal.md
+          permission-profile: ":read-only"
+          codex-args: '["--search"]'
+
+  # Convierte el guion en docs/feed.json y lo publica.
+  publish:
+    runs-on: ubuntu-latest
+    needs: codex
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - run: pip install -r requirements.txt
-
       - name: Generar feed
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: python generate_feed.py
+          GUION: ${{ needs.codex.outputs.guion }}
+        run: |
+          printf '%s' "$GUION" > /tmp/guion.txt
+          python build_feed.py /tmp/guion.txt
 
       - name: Publicar feed
         run: |
