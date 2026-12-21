@@ -1,0 +1,9 @@
+[
+  {
+    "uid": "urn:uuid:464b2872-1fe2-5aa7-a417-9ca88e9c5799",
+    "updateDate": "2026-12-21T17:02:15.0Z",
+    "titleText": "Resumen semanal de IA, 21/12/2026",
+    "mainText": "Hola Alex. Esta es una prueba de tu resumen semanal de inteligencia artificial. Si escuchas este mensaje, la conexión con Alexa funciona. A partir del próximo lunes aquí escucharás las novedades de la semana.",
+    "redirectionUrl": "https://github.com/arehor/alexa-ai-news"
+  }
+]
